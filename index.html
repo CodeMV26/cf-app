@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore CF</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #f4f4f9; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h2 { color: #007AFF; text-align: center; }
+        input, select, button { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { background: #007AFF; color: white; border: none; font-weight: bold; cursor: pointer; }
+        #result { margin-top: 20px; padding: 15px; background: #e8f2ff; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1.2em; color: #0056b3; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Codice Fiscale</h2>
+    <input type="text" id="cognome" placeholder="Cognome">
+    <input type="text" id="nome" placeholder="Nome">
+    <input type="date" id="dataNascita">
+    <select id="sesso">
+        <option value="M">Maschio</option>
+        <option value="F">Femmina</option>
+    </select>
+    <button onclick="genera()">GENERA</button>
+    <div id="result"></div>
+    <p style="font-size: 10px; color: gray; text-align: center;">Nota: Calcolo parziale (senza codice comune)</p>
+</div>
+
+<script>
+function estraiConsonanti(str) { return str.toUpperCase().replace(/[^BCDFGHJKLMNPQRSTVWXYZ]/g, ""); }
+function estraiVocali(str) { return str.toUpperCase().replace(/[^AEIOU]/g, ""); }
+
+function genera() {
+    let cog = (estraiConsonanti(document.getElementById('cognome').value) + estraiVocali(document.getElementById('cognome').value) + "XXX").substring(0,3);
+    let nomRaw = document.getElementById('nome').value.toUpperCase();
+    let consNom = estraiConsonanti(nomRaw);
+    let nom = "";
+    if (consNom.length >= 4) { nom = consNom[0] + consNom[2] + consNom[3]; }
+    else { nom = (consNom + estraiVocali(nomRaw) + "XXX").substring(0,3); }
+    
+    let data = new Date(document.getElementById('dataNascita').value);
+    let anno = data.getFullYear().toString().slice(-2);
+    let mesi = "ABCDEHLMPRST";
+    let mese = mesi[data.getMonth()];
+    let giorno = data.getDate();
+    if (document.getElementById('sesso').value === "F") giorno += 40;
+    let giornoStr = giorno.toString().padStart(2, '0');
+
+    let parziale = (cog + nom + anno + mese + giornoStr).toUpperCase();
+    let resDiv = document.getElementById('result');
+    resDiv.innerText = parziale + "XXXXX"; 
+    resDiv.style.display = "block";
+}
+</script>
+
+</body>
+</html>
